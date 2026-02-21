@@ -1,0 +1,161 @@
+create DATABASE LibraryManagement
+
+
+USE LibraryManagement;
+
+CREATE TABLE authors (
+  author_id INT AUTO_INCREMENT PRIMARY KEY,
+  author_name VARCHAR(50)
+);
+
+
+USE LibraryManagement;
+
+CREATE TABLE genres (
+  genre_id INT AUTO_INCREMENT PRIMARY KEY,
+  genre_name VARCHAR(50)
+);
+
+
+USE LibraryManagement;
+
+CREATE TABLE books (
+  book_id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(50),
+  publication_year YEAR,
+  author_id INT,
+  foreign key (author_id) references authors(id),
+  genres_id INT,
+  foreign key (genres_id) references genres(id)
+);
+
+
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL
+)
+
+
+CREATE TABLE borrowed_books (
+    borrow_id INT AUTO_INCREMENT PRIMARY KEY,
+    book_id INT,
+    user_id INT,
+    borrow_date DATE NOT NULL,
+    return_date DATE,
+    FOREIGN KEY (book_id) REFERENCES books(book_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+//////////
+
+USE mydb;
+
+ALTER TABLE products
+ADD CONSTRAINT fk_products_category
+FOREIGN KEY (category_id) REFERENCES categories(id);
+
+ALTER TABLE products
+ADD CONSTRAINT fk_products_supplier
+FOREIGN KEY (supplier_id) REFERENCES suppliers(id);
+
+
+ALTER TABLE orders
+ADD CONSTRAINT fk_orders_customer
+FOREIGN KEY (customer_id) REFERENCES customers(id)
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+ALTER TABLE orders
+ADD CONSTRAINT fk_orders_employee
+FOREIGN KEY (employee_id) REFERENCES employees(employee_id)
+ON DELETE SET NULL
+ON UPDATE CASCADE;
+
+ALTER TABLE orders
+ADD CONSTRAINT fk_orders_shipper
+FOREIGN KEY (shipper_id) REFERENCES shippers(id)
+ON DELETE SET NULL
+ON UPDATE CASCADE;
+
+
+ALTER TABLE order_details
+ADD CONSTRAINT fk_orderdetails_order
+FOREIGN KEY (order_id) REFERENCES orders(id)
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+
+ALTER TABLE order_details
+ADD CONSTRAINT fk_orderdetails_product
+FOREIGN KEY (product_id) REFERENCES products(id)
+ON DELETE CASCADE
+ON UPDATE CASCADE
+
+
+SELECT 
+    od.id AS order_detail_id,
+    od.quantity,
+    
+    o.id AS order_id,
+    o.date AS order_date,
+    
+    c.name AS customer_name,
+    c.contact AS customer_contact,
+    
+    e.first_name AS employee_first_name,
+    e.last_name AS employee_last_name,
+    
+    s.name AS shipper_name,
+    s.phone AS shipper_phone,
+    
+    p.name AS product_name,
+    p.price AS product_price,
+    
+    cat.name AS category_name,
+    sup.name AS supplier_name
+FROM order_details od
+INNER JOIN orders o ON od.order_id = o.id
+INNER JOIN customers c ON o.customer_id = c.id
+INNER JOIN employees e ON o.employee_id = e.employee_id
+INNER JOIN shippers s ON o.shipper_id = s.id
+INNER JOIN products p ON od.product_id = p.id
+INNER JOIN categories cat ON p.category_id = cat.id
+INNER JOIN suppliers sup ON p.supplier_id = sup.id;
+
+
+
+SELECT COUNT(*) AS total_order_details
+FROM order_details od
+INNER JOIN orders o ON od.order_id = o.id
+INNER JOIN customers c ON o.customer_id = c.id
+INNER JOIN employees e ON o.employee_id = e.employee_id
+INNER JOIN shippers s ON o.shipper_id = s.id
+INNER JOIN products p ON od.product_id = p.id
+INNER JOIN categories cat ON p.category_id = cat.id
+INNER JOIN suppliers sup ON p.supplier_id = sup.id;
+
+
+
+
+select * FROM order_details od
+LEFT JOIN orders o ON od.order_id = o.id
+LEFT JOIN employees e ON o.employee_id = e.employee_id
+INNER JOIN products p ON od.product_id = p.id
+INNER JOIN categories cat ON p.category_id = cat.id
+
+
+SELECT 
+    cat.name AS category_name,
+    COUNT(*) AS row_count,
+    AVG(od.quantity) AS avg_quantity
+FROM order_details od
+INNER JOIN orders o ON od.order_id = o.id
+INNER JOIN employees e ON o.employee_id = e.employee_id
+INNER JOIN products p ON od.product_id = p.id
+INNER JOIN categories cat ON p.category_id = cat.id
+WHERE e.employee_id > 3 AND e.employee_id <= 10
+GROUP BY cat.name
+HAVING AVG(od.quantity) > 21
+ORDER BY row_count DESC
+LIMIT 4 OFFSET 1;
